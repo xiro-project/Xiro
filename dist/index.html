@@ -20,12 +20,38 @@
 .shop-info{padding:20px}.shop-info h3{font:500 19px Manrope;margin:0 0 8px}.shop-info p{color:var(--muted);font-size:11px;line-height:1.7;min-height:38px;margin:0 0 15px}.shop-meta{display:flex;justify-content:space-between;align-items:center;gap:12px}.shop-price{font:600 15px Manrope;color:var(--accent)}.shop-variants{color:#8d9aa8;font-size:10px;line-height:1.7;margin-top:12px}.shop-state{grid-column:1/-1;color:var(--muted);font-size:13px;line-height:1.8;padding:35px 0}
 @media(max-width:800px){.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shop-image{height:260px}}
 @media(max-width:520px){.shop-grid{grid-template-columns:1fr}.shop-image{height:360px}}
+
+.shop-controls{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
+.shop-controls select{min-width:0;width:100%;padding:11px 9px;border:1px solid var(--line);background:#0b1118;color:var(--ink);font:11px 'DM Sans',sans-serif}
+.shop-add{width:100%;margin-top:10px;padding:13px 15px;border:1px solid #b9d7e966;background:#b9d7e9;color:#0b1118;font-size:10px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:transform .25s,background .25s}
+.shop-add:hover{transform:translateY(-2px);background:#d7e8f2}
+.shop-add:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.cart-trigger{position:relative;border:1px solid var(--line);background:#ffffff08;padding:9px 13px;font-size:10px;letter-spacing:.13em;cursor:pointer}
+.cart-count{display:inline-grid;place-items:center;min-width:17px;height:17px;margin-left:6px;padding:0 4px;border-radius:20px;background:var(--accent);color:#0b1118;font-size:9px;font-weight:700}
+.cart-overlay{position:fixed;inset:0;background:#0009;z-index:30;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.cart-overlay.open{opacity:1;visibility:visible}
+.cart-panel{position:absolute;top:0;right:0;width:min(480px,100%);height:100%;overflow:auto;background:#0c131b;border-left:1px solid var(--line);padding:28px;transform:translateX(30px);transition:transform .3s}
+.cart-overlay.open .cart-panel{transform:none}
+.cart-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:20px}
+.cart-head h2{font:500 28px Manrope;margin:0}
+.cart-close{border:1px solid var(--line);background:transparent;padding:9px 12px;cursor:pointer}
+.cart-line{display:grid;grid-template-columns:1fr auto;gap:12px;padding:17px 0;border-bottom:1px solid var(--line)}
+.cart-line strong{display:block;font:500 15px Manrope;margin-bottom:6px}
+.cart-line small{color:var(--muted);font-size:11px;line-height:1.8}
+.cart-line-actions{display:flex;align-items:center;gap:7px;margin-top:12px}
+.cart-line-actions button{border:1px solid var(--line);background:#ffffff08;padding:5px 10px;cursor:pointer}
+.cart-line-price{color:var(--accent);font-size:13px;white-space:nowrap}
+.cart-empty{color:var(--muted);padding:38px 0;text-align:center;font-size:13px}
+.cart-total{display:flex;justify-content:space-between;padding:22px 0;font:600 16px Manrope}
+.cart-note{color:var(--muted);font-size:11px;line-height:1.8}
+.cart-checkout{width:100%;padding:15px;border:1px solid #b9d7e966;background:#b9d7e9;color:#0b1118;font-size:10px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+@media(max-width:520px){.cart-panel{padding:22px}.shop-controls{gap:7px}.shop-controls select{font-size:10px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body><div class="grain"></div>
 <div class="topline"><span>Independent clothing studio · Cairo</span><span>Est. MMXXVI</span></div>
-<header class="nav"><a class="logo" href="#home">XI<span>R</span>O<span>.</span></a><nav class="links" id="links"><a href="#collection" data-en="Studio" data-ar="الاستوديو">Studio</a><a href="#shop" data-en="Shop" data-ar="المتجر">Shop</a><a href="#story" data-en="Our approach" data-ar="فلسفتنا">Our approach</a><a href="#contact" data-en="Contact" data-ar="تواصل">Contact</a></nav><div class="navright"><button class="lang" id="lang">EN / AR</button><button class="menu" id="menu" aria-label="Open menu">MENU</button></div></header>
+<header class="nav"><a class="logo" href="#home">XI<span>R</span>O<span>.</span></a><nav class="links" id="links"><a href="#collection" data-en="Studio" data-ar="الاستوديو">Studio</a><a href="#shop" data-en="Shop" data-ar="المتجر">Shop</a><a href="#story" data-en="Our approach" data-ar="فلسفتنا">Our approach</a><a href="#contact" data-en="Contact" data-ar="تواصل">Contact</a></nav><div class="navright"><button class="cart-trigger" id="cart-open" type="button">BAG <span class="cart-count" id="cart-count">0</span></button><button class="lang" id="lang">EN / AR</button><button class="menu" id="menu" aria-label="Open menu">MENU</button></div></header>
 <main id="home">
 <section class="hero"><div class="orb"></div><div class="hero-copy"><div class="eyebrow" data-en="A different point of view" data-ar="رؤية مختلفة">A different point of view</div><h1 data-en="Wear the <em>uncommon.</em>" data-ar="ارتدِ <em>ما هو مختلف.</em>">Wear the <em>uncommon.</em></h1><p data-en="A quieter expression. A stronger presence. XIRO explores the space between simplicity and statement." data-ar="تعبير أكثر هدوءًا. حضور أقوى. تستكشف XIRO المسافة بين البساطة والتميّز.">A quieter expression. A stronger presence. XIRO explores the space between simplicity and statement.</p><a class="cta" href="#collection"><span data-en="Explore the vision" data-ar="اكتشف الرؤية">Explore the vision</span><b>↗</b></a></div><div class="hero-index">01 — XIRO STUDIO</div><div class="scroll">SCROLL TO DISCOVER ↓</div></section>
 <div class="marquee"><div>XI<span>R</span>O STUDIO <span>✳</span> FORM FOLLOWS FEELING <span>✳</span> CAIRO · EGYPT <span>✳</span> XI<span>R</span>O STUDIO <span>✳</span> FORM FOLLOWS FEELING <span>✳</span> CAIRO · EGYPT <span>✳</span></div></div>
@@ -35,6 +61,7 @@
 <section class="section story" id="story"><div class="story-mark reveal">X.</div><div class="story-copy reveal"><div class="kicker">02 / THE PHILOSOPHY</div><h2 data-en="A presence that speaks softly." data-ar="حضور يتحدث بهدوء.">A presence that speaks softly.</h2><p data-en="XIRO is built around considered details, balanced forms and a belief that good design does not need to compete for attention. This is the beginning of a visual language — made to feel as much as it is made to be seen." data-ar="تقوم XIRO على التفاصيل المدروسة والأشكال المتوازنة، وعلى إيمان بأن التصميم الجيد لا يحتاج إلى لفت الانتباه بالقوة. هذه بداية لغة بصرية؛ صُممت لتُحَس بقدر ما تُرى.">XIRO is built around considered details, balanced forms and a belief that good design does not need to compete for attention. This is the beginning of a visual language — made to feel as much as it is made to be seen.</p></div></section>
 <section class="section contact" id="contact"><div class="kicker">03 / THE NEXT CHAPTER</div><h2 data-en="Something is taking shape." data-ar="هناك شيء يتشكّل.">Something is taking shape.</h2><p data-en="The first chapter of XIRO is only the beginning. Stay close as the studio takes its next step." data-ar="الفصل الأول من XIRO ليس سوى البداية. تابعنا بينما يتخذ الاستوديو خطوته التالية.">The first chapter of XIRO is only the beginning. Stay close as the studio takes its next step.</p><a class="cta" href="#home"><span data-en="Back to the beginning" data-ar="العودة للبداية">Back to the beginning</span><b>↑</b></a></section>
 </main><footer class="footer"><a class="logo" href="#home">XI<span>R</span>O<span>.</span></a><span>© 2026 XIRO STUDIO</span><span>CAIRO · EGYPT</span></footer>
+<div class="cart-overlay" id="cart-overlay" aria-hidden="true"><aside class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title"><div class="cart-head"><h2 id="cart-title">Your bag</h2><button class="cart-close" id="cart-close" type="button">CLOSE ×</button></div><div id="cart-lines"></div><div id="cart-summary"></div><p class="cart-note" id="cart-note">Your bag is saved on this device. Checkout will be enabled after secure order processing is connected.</p></aside></div>
 <script>
 const langBtn=document.getElementById('lang'),menuBtn=document.getElementById('menu'),links=document.getElementById('links');let arabic=false;
 langBtn.addEventListener('click',()=>{arabic=!arabic;document.documentElement.lang=arabic?'ar':'en';document.documentElement.dir=arabic?'rtl':'ltr';document.querySelectorAll('[data-en]').forEach(el=>el.innerHTML=el.dataset[arabic?'ar':'en']);langBtn.textContent=arabic?'AR / EN':'EN / AR';});
@@ -47,30 +74,79 @@ const XIRO_SUPABASE_KEY='sb_publishable_Ba-y2lhp950SV-BUlMv6Bg_DVQjXB89';
 const xiroDb=window.supabase.createClient(XIRO_SUPABASE_URL,XIRO_SUPABASE_KEY);
 const productRoot=document.getElementById('xiro-products');
 const money=new Intl.NumberFormat('en-EG',{style:'currency',currency:'EGP',maximumFractionDigits:0});
+const cartKey='xiro_cart_v1';
+let cart=(()=>{try{return JSON.parse(localStorage.getItem(cartKey)||'[]')}catch{return []}})();
+let catalogVariants=[];
+function saveCart(){try{localStorage.setItem(cartKey,JSON.stringify(cart))}catch{};renderCart();}
+function addText(parent,tag,cls,value){const el=document.createElement(tag);if(cls)el.className=cls;el.textContent=value;parent.append(el);return el;}
+function updateCartCount(){const count=cart.reduce((n,item)=>n+item.quantity,0);document.getElementById('cart-count').textContent=String(count);}
+function renderCart(){
+ const root=document.getElementById('cart-lines'),summary=document.getElementById('cart-summary'),ar=document.documentElement.lang==='ar';
+ root.replaceChildren();summary.replaceChildren();updateCartCount();
+ if(!cart.length){addText(root,'div','cart-empty',ar?'السلة فارغة حاليًا.':'Your bag is empty.');return;}
+ let total=0;
+ cart.forEach((item,index)=>{
+  const line=document.createElement('div');line.className='cart-line';
+  const details=document.createElement('div');addText(details,'strong','',item.name);
+  addText(details,'small','',(ar?'اللون: ':'Color: ')+item.color+' · '+(ar?'المقاس: ':'Size: ')+item.size);
+  const actions=document.createElement('div');actions.className='cart-line-actions';
+  const minus=addText(actions,'button','','−');minus.type='button';minus.setAttribute('aria-label','Decrease quantity');minus.addEventListener('click',()=>changeQuantity(index,-1));
+  addText(actions,'span','',''+item.quantity);
+  const plus=addText(actions,'button','','+');plus.type='button';plus.setAttribute('aria-label','Increase quantity');plus.addEventListener('click',()=>changeQuantity(index,1));
+  const remove=addText(actions,'button','',ar?'حذف':'Remove');remove.type='button';remove.addEventListener('click',()=>{cart.splice(index,1);saveCart()});
+  details.append(actions);
+  const amount=Number(item.price)*item.quantity;total+=amount;
+  addText(line,'div','cart-line-price',money.format(amount));line.prepend(details);root.append(line);
+ });
+ const totalRow=document.createElement('div');totalRow.className='cart-total';
+ addText(totalRow,'span','',ar?'الإجمالي المبدئي':'Subtotal');addText(totalRow,'span','',money.format(total));summary.append(totalRow);
+ const note=document.getElementById('cart-note');note.textContent=ar?'السلة محفوظة على هذا الجهاز. سنفعّل إتمام الطلب بعد تجهيز معالجة آمنة للطلبات.':'Your bag is saved on this device. Secure checkout will be enabled after order processing is connected.';
+}
+function changeQuantity(index,delta){const item=cart[index];if(!item)return;const next=item.quantity+delta;if(next<1){cart.splice(index,1)}else if(next<=item.stock){item.quantity=next}saveCart();}
+function openCart(){document.getElementById('cart-overlay').classList.add('open');document.getElementById('cart-overlay').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';renderCart();}
+function closeCart(){document.getElementById('cart-overlay').classList.remove('open');document.getElementById('cart-overlay').setAttribute('aria-hidden','true');document.body.style.overflow='';}
+document.getElementById('cart-open').addEventListener('click',openCart);
+document.getElementById('cart-close').addEventListener('click',closeCart);
+document.getElementById('cart-overlay').addEventListener('click',e=>{if(e.target.id==='cart-overlay')closeCart()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCart()});
 function renderProductCards(products,variants){
-  const ar=document.documentElement.lang==='ar';
-  productRoot.replaceChildren();
-  const available=products.map(p=>({...p,availableVariants:variants.filter(v=>v.product_id===p.id&&v.is_active&&Number(v.stock)>0)})).filter(p=>p.availableVariants.length);
-  if(!available.length){const empty=document.createElement('div');empty.className='shop-state';empty.textContent=ar?'المنتجات ستظهر هنا بمجرد إضافتها من لوحة الإدارة.':'Products will appear here once they are added to the store.';productRoot.append(empty);return;}
-  available.forEach(p=>{
-    const card=document.createElement('article');card.className='shop-card';
-    const visual=document.createElement('div');visual.className='shop-image';
-    let src=typeof p.cover_image==='string'?p.cover_image:'';
-    if(!src&&Array.isArray(p.images)&&typeof p.images[0]==='string')src=p.images[0];
-    if(src.startsWith('https://')||src.startsWith('http://')){const img=document.createElement('img');img.src=src;img.alt=ar?(p.name_ar||p.name):(p.name||'XIRO product');img.loading='lazy';visual.append(img);}
-    const info=document.createElement('div');info.className='shop-info';
-    const title=document.createElement('h3');title.textContent=(ar&&p.name_ar)?p.name_ar:(p.name||'XIRO');
-    const desc=document.createElement('p');desc.textContent=(ar&&p.description_ar)?p.description_ar:(p.description||'');
-    const meta=document.createElement('div');meta.className='shop-meta';
-    const price=document.createElement('span');price.className='shop-price';price.textContent=money.format(Number(p.price)||0);
-    const count=document.createElement('span');count.style.cssText='color:#8d9aa8;font-size:10px';count.textContent=ar?'متاح':'Available';
-    meta.append(price,count);
-    const stock=document.createElement('div');stock.className='shop-variants';
-    const sizes=[...new Set(p.availableVariants.map(v=>v.size).filter(Boolean))];
-    const colors=[...new Set(p.availableVariants.map(v=>(ar&&v.color_name_ar)?v.color_name_ar:v.color_name).filter(Boolean))];
-    stock.textContent=(ar?'المقاسات: ':'Sizes: ')+(sizes.join(' · ')||'—')+'   /   '+(ar?'الألوان: ':'Colors: ')+(colors.join(' · ')||'—');
-    info.append(title,desc,meta,stock);card.append(visual,info);productRoot.append(card);
+ const ar=document.documentElement.lang==='ar';catalogVariants=variants||[];productRoot.replaceChildren();
+ const available=products.map(p=>({...p,availableVariants:catalogVariants.filter(v=>v.product_id===p.id&&v.is_active&&Number(v.stock)>0)})).filter(p=>p.availableVariants.length);
+ if(!available.length){addText(productRoot,'div','shop-state',ar?'المنتجات ستظهر هنا بمجرد إضافتها من لوحة الإدارة.':'Products will appear here once they are added to the store.');return;}
+ available.forEach(p=>{
+  const card=document.createElement('article');card.className='shop-card';
+  const visual=document.createElement('div');visual.className='shop-image';
+  let src=typeof p.cover_image==='string'?p.cover_image:'';if(!src&&Array.isArray(p.images)&&typeof p.images[0]==='string')src=p.images[0];
+  if(src.startsWith('https://')||src.startsWith('http://')){const img=document.createElement('img');img.src=src;img.alt=ar?(p.name_ar||p.name):(p.name||'XIRO product');img.loading='lazy';visual.append(img)}
+  const info=document.createElement('div');info.className='shop-info';
+  addText(info,'h3','',(ar&&p.name_ar)?p.name_ar:(p.name||'XIRO'));
+  addText(info,'p','',(ar&&p.description_ar)?p.description_ar:(p.description||''));
+  const meta=document.createElement('div');meta.className='shop-meta';addText(meta,'span','shop-price',money.format(Number(p.price)||0));addText(meta,'span','',''+(ar?'متاح':'Available'));info.append(meta);
+  const variantsForProduct=p.availableVariants;
+  const colorNames=[...new Set(variantsForProduct.map(v=>(ar&&v.color_name_ar)?v.color_name_ar:(v.color_name||'—')))];
+  const controls=document.createElement('div');controls.className='shop-controls';
+  const color=document.createElement('select');color.setAttribute('aria-label',ar?'اختيار اللون':'Choose color');
+  colorNames.forEach((name,i)=>{const opt=document.createElement('option');opt.value=name;opt.textContent=(ar?'اللون: ':'Color: ')+name;color.append(opt)});
+  const size=document.createElement('select');size.setAttribute('aria-label',ar?'اختيار المقاس':'Choose size');
+  function fillSizes(){const chosen=color.value;const matching=variantsForProduct.filter(v=>((ar&&v.color_name_ar)?v.color_name_ar:(v.color_name||'—'))===chosen);size.replaceChildren();[...new Set(matching.map(v=>v.size).filter(Boolean))].forEach(s=>{const opt=document.createElement('option');opt.value=s;opt.textContent=(ar?'المقاس: ':'Size: ')+s;size.append(opt)});}
+  fillSizes();color.addEventListener('change',fillSizes);controls.append(color,size);info.append(controls);
+  const add=document.createElement('button');add.type='button';add.className='shop-add';add.textContent=ar?'أضف إلى السلة':'ADD TO BAG';
+  add.addEventListener('click',()=>{
+   const chosenColor=color.value,chosenSize=size.value;
+   const variant=variantsForProduct.find(v=>((ar&&v.color_name_ar)?v.color_name_ar:(v.color_name||'—'))===chosenColor&&v.size===chosenSize);
+   if(!variant)return;
+   const existing=cart.find(item=>item.variantId===variant.id);
+   if(existing){if(existing.quantity>=Number(variant.stock))return;existing.quantity++}
+   else cart.push({variantId:variant.id,productId:p.id,name:(ar&&p.name_ar)?p.name_ar:(p.name||'XIRO'),color:chosenColor,size:chosenSize,price:Number(p.price)||0,quantity:1,stock:Number(variant.stock)||1});
+   saveCart();add.textContent=ar?'تمت الإضافة ✓':'ADDED ✓';setTimeout(()=>{add.textContent=ar?'أضف إلى السلة':'ADD TO BAG'},1300);
   });
+  info.append(add);
+  const stock=document.createElement('div');stock.className='shop-variants';
+  const sizes=[...new Set(variantsForProduct.map(v=>v.size).filter(Boolean))];
+  stock.textContent=(ar?'المقاسات المتاحة: ':'Available sizes: ')+(sizes.join(' · ')||'—');info.append(stock);
+  card.append(visual,info);productRoot.append(card);
+ });
+ renderCart();
 }
 async function loadXiroProducts(){
   try{
@@ -87,7 +163,7 @@ async function loadXiroProducts(){
     const message=document.createElement('div');message.className='shop-state';message.textContent=document.documentElement.lang==='ar'?'تعذر تحميل المنتجات حاليًا.':'The collection is temporarily unavailable.';productRoot.append(message);
   }
 }
-langBtn.addEventListener('click',()=>setTimeout(()=>loadXiroProducts(),0));
+langBtn.addEventListener('click',()=>setTimeout(()=>{loadXiroProducts();renderCart()},0));
 loadXiroProducts();
 
 </script></body></html>

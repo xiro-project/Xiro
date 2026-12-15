@@ -71,13 +71,6 @@ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=
 $('refresh').addEventListener('click',()=>loadPage(currentPage));
 async function loadPage(page){currentPage=page;clearNotice();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!=='page-'+page));$('page-title').textContent=({overview:'Overview',products:'Products',orders:'Orders',refunds:'Refunds',support:'Support',content:'Store content'})[page]||'Overview';try{if(page==='overview')await loadOverview();if(page==='products')await loadProducts();if(page==='orders')await loadOrders();if(page==='refunds')await loadRefunds();if(page==='support')await loadSupport();if(page==='content')await loadContent()}catch(err){notice(err.message,true)}}
 async function loadOverview(){
- const [p,o,r,s]=await Promise.all([
- safeQuery('Products',db.from('products').select('id',{count:'exact',head:true}).eq('is_active',true)),
- safeQuery('Orders',db.from('orders').select('id',{count:'exact',head:true})),
- safeQuery('Refunds',db.from('refund_requests').select('id',{count:'exact',head:true}).eq('status','pending')),
- safeQuery('Support',db.from('support_tickets').select('id',{count:'exact',head:true}))
- ]);
- // Count-only queries return no rows; request counts separately below for reliable display.
  const counts=await Promise.all([
  db.from('products').select('*',{count:'exact',head:true}).eq('is_active',true),
  db.from('orders').select('*',{count:'exact',head:true}),
@@ -89,7 +82,7 @@ async function loadOverview(){
  $('recent-orders').innerHTML=table(['Order','Customer','Total','Status','Date'],orders.map(o=>'<tr><td>'+esc(o.order_number)+'</td><td>'+esc(o.customer_name)+'</td><td>'+fmt(o.total)+'</td><td><span class="pill">'+esc(o.order_status)+'</span></td><td>'+esc(new Date(o.created_at).toLocaleDateString())+'</td></tr>'));
 }
 async function loadProducts(){
- productsCache=await safeQuery('Products',db.from('products').select('id,name,name_ar,price,is_active,is_demo,created_at').order('created_at',{ascending:false}));
+ productsCache=await safeQuery('Products',db.from('products').select('id,name,name_ar,price,slug,description,description_ar,cover_image,is_active,is_featured,is_demo,created_at').order('created_at',{ascending:false}));
  $('products-table').innerHTML=table(['Product','Price','Type','Visibility','Action'],productsCache.map(p=>'<tr><td><strong>'+esc(p.name)+'</strong><br><span class="muted">'+esc(p.slug||'')+'</span></td><td>'+fmt(p.price)+'</td><td>'+(p.is_demo?'<span class="pill">DEMO</span>':'<span class="pill">STORE</span>')+'</td><td>'+ (p.is_active?'Active':'Hidden')+'</td><td><button class="btn" data-edit="'+esc(p.id)+'">EDIT</button></td></tr>'));
  $('products-table').querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>editProduct(b.dataset.edit)));
 }

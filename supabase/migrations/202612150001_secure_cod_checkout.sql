@@ -71,11 +71,13 @@ begin
   v_order_number := 'XIR-' || to_char(now(), 'YYYYMMDD') || '-' || upper(substr(replace(gen_random_uuid()::text,'-',''),1,6));
 
   insert into public.orders (
-    user_id, order_number, customer_name, customer_phone, shipping_address,
-    subtotal, shipping_fee, total, currency, payment_method, payment_status, order_status
+    id, user_id, order_number, customer_name, customer_phone, shipping_address,
+    subtotal, shipping_fee, total, currency, payment_method, payment_status, order_status,
+    created_at, updated_at
   ) values (
-    auth.uid(), v_order_number, trim(p_customer_name), trim(p_customer_phone), p_shipping_address,
-    v_subtotal, v_shipping_fee, v_total, 'EGP', 'cod', 'pending', 'pending'
+    gen_random_uuid(), auth.uid(), v_order_number, trim(p_customer_name), trim(p_customer_phone), p_shipping_address,
+    v_subtotal, v_shipping_fee, v_total, 'EGP', 'cod', 'pending', 'pending',
+    now(), now()
   ) returning id into v_order_id;
 
   for v_line in
@@ -100,10 +102,10 @@ begin
      where id = v_line.variant_id;
 
     insert into public.order_items (
-      order_id, product_id, variant_id, product_name, color_name,
+      id, order_id, product_id, variant_id, product_name, color_name,
       size, quantity, unit_price, line_total
     ) values (
-      v_order_id, v_product.product_id, v_product.id, v_product.product_name,
+      gen_random_uuid(), v_order_id, v_product.product_id, v_product.id, v_product.product_name,
       v_product.color_name, v_product.size, v_line.quantity,
       v_product.price, v_product.price * v_line.quantity
     );

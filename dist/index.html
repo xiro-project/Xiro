@@ -108,7 +108,11 @@ function renderCart(){
  });
  const totalRow=document.createElement('div');totalRow.className='cart-total';
  addText(totalRow,'span','',ar?'الإجمالي قبل الشحن':'Subtotal');addText(totalRow,'span','',money.format(total));summary.append(totalRow);
- const checkout=document.createElement('button');checkout.type='button';checkout.className='cart-checkout';checkout.textContent=ar?'إتمام الطلب — الدفع عند الاستلام':'CHECKOUT — CASH ON DELIVERY';
+ const checkout=document.createElement('button');checkout.type='button';checkout.className='cart-checkout';
+ const hasDemoItems=cart.some(item=>item.isDemo);
+ checkout.disabled=hasDemoItems;
+ checkout.textContent=hasDemoItems?(ar?'منتجات تجريبية — الطلب غير متاح':'DEMO ITEMS — CHECKOUT DISABLED'):(ar?'إتمام الطلب — الدفع عند الاستلام':'CHECKOUT — CASH ON DELIVERY');
+ if(hasDemoItems){const note=addText(summary,'div','shop-variants',ar?'دي منتجات للتجربة فقط ومش متاحة للشراء الحقيقي.':'These are preview products only and cannot be purchased.');note.style.color='#d8b77a'}
  summary.append(checkout);
  const form=document.createElement('form');form.className='checkout-form';form.hidden=true;
  const fields=[
@@ -179,6 +183,7 @@ function renderProductCards(products,variants){
   const size=document.createElement('select');size.setAttribute('aria-label',ar?'اختيار المقاس':'Choose size');
   function fillSizes(){const chosen=color.value;const matching=variantsForProduct.filter(v=>((ar&&v.color_name_ar)?v.color_name_ar:(v.color_name||'—'))===chosen);size.replaceChildren();[...new Set(matching.map(v=>v.size).filter(Boolean))].forEach(s=>{const opt=document.createElement('option');opt.value=s;opt.textContent=(ar?'المقاس: ':'Size: ')+s;size.append(opt)});}
   fillSizes();color.addEventListener('change',fillSizes);controls.append(color,size);info.append(controls);
+  if(p.is_demo){const demo=addText(info,'div','shop-variants',ar?'منتج تجريبي — غير متاح للبيع':'DEMO PRODUCT — NOT FOR SALE');demo.style.color='#d8b77a';demo.style.letterSpacing='.08em'}
   const add=document.createElement('button');add.type='button';add.className='shop-add';add.textContent=ar?'أضف إلى السلة':'ADD TO BAG';
   add.addEventListener('click',()=>{
    const chosenColor=color.value,chosenSize=size.value;
@@ -186,7 +191,7 @@ function renderProductCards(products,variants){
    if(!variant)return;
    const existing=cart.find(item=>item.variantId===variant.id);
    if(existing){if(existing.quantity>=Number(variant.stock))return;existing.quantity++}
-   else cart.push({variantId:variant.id,productId:p.id,name:(ar&&p.name_ar)?p.name_ar:(p.name||'XIRO'),color:chosenColor,size:chosenSize,price:Number(p.price)||0,quantity:1,stock:Number(variant.stock)||1});
+   else cart.push({variantId:variant.id,productId:p.id,name:(ar&&p.name_ar)?p.name_ar:(p.name||'XIRO'),color:chosenColor,size:chosenSize,price:Number(p.price)||0,quantity:1,stock:Number(variant.stock)||1,isDemo:!!p.is_demo});
    saveCart();add.textContent=ar?'تمت الإضافة ✓':'ADDED ✓';setTimeout(()=>{add.textContent=ar?'أضف إلى السلة':'ADD TO BAG'},1300);
   });
   info.append(add);
@@ -199,7 +204,7 @@ function renderProductCards(products,variants){
 }
 async function loadXiroProducts(){
   try{
-    const {data:products,error}=await xiroDb.from('products').select('id,name,name_ar,description,description_ar,price,cover_image,images').eq('is_active',true).order('created_at',{ascending:false});
+    const {data:products,error}=await xiroDb.from('products').select('id,name,name_ar,description,description_ar,price,cover_image,images,is_demo').eq('is_active',true).order('created_at',{ascending:false});
     if(error)throw error;
     if(!products?.length){renderProductCards([],[]);return;}
     const ids=products.map(p=>p.id);

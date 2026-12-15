@@ -46,6 +46,15 @@
 .cart-note{color:var(--muted);font-size:11px;line-height:1.8}
 .cart-checkout{width:100%;padding:15px;border:1px solid #b9d7e966;background:#b9d7e9;color:#0b1118;font-size:10px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
 @media(max-width:520px){.cart-panel{padding:22px}.shop-controls{gap:7px}.shop-controls select{font-size:10px}}
+
+.checkout-form{display:grid;gap:11px;padding:18px 0;border-top:1px solid var(--line);margin-top:10px}
+.checkout-form label{display:grid;gap:6px;color:#9eacb8;font-size:10px;letter-spacing:.08em}
+.checkout-form input,.checkout-form textarea{width:100%;padding:12px;border:1px solid var(--line);background:#080e15;color:var(--ink);font:13px 'DM Sans',sans-serif;border-radius:0}
+.checkout-form textarea{min-height:76px;resize:vertical}
+.checkout-form button{width:100%;padding:14px;border:1px solid #b9d7e966;background:#b9d7e9;color:#0b1118;font-size:10px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.checkout-form button:disabled{opacity:.55;cursor:wait}
+.checkout-message{padding:12px 0;color:var(--accent);font-size:12px;line-height:1.7}
+.checkout-message.error{color:#e3a39b}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -61,7 +70,7 @@
 <section class="section story" id="story"><div class="story-mark reveal">X.</div><div class="story-copy reveal"><div class="kicker">02 / THE PHILOSOPHY</div><h2 data-en="A presence that speaks softly." data-ar="حضور يتحدث بهدوء.">A presence that speaks softly.</h2><p data-en="XIRO is built around considered details, balanced forms and a belief that good design does not need to compete for attention. This is the beginning of a visual language — made to feel as much as it is made to be seen." data-ar="تقوم XIRO على التفاصيل المدروسة والأشكال المتوازنة، وعلى إيمان بأن التصميم الجيد لا يحتاج إلى لفت الانتباه بالقوة. هذه بداية لغة بصرية؛ صُممت لتُحَس بقدر ما تُرى.">XIRO is built around considered details, balanced forms and a belief that good design does not need to compete for attention. This is the beginning of a visual language — made to feel as much as it is made to be seen.</p></div></section>
 <section class="section contact" id="contact"><div class="kicker">03 / THE NEXT CHAPTER</div><h2 data-en="Something is taking shape." data-ar="هناك شيء يتشكّل.">Something is taking shape.</h2><p data-en="The first chapter of XIRO is only the beginning. Stay close as the studio takes its next step." data-ar="الفصل الأول من XIRO ليس سوى البداية. تابعنا بينما يتخذ الاستوديو خطوته التالية.">The first chapter of XIRO is only the beginning. Stay close as the studio takes its next step.</p><a class="cta" href="#home"><span data-en="Back to the beginning" data-ar="العودة للبداية">Back to the beginning</span><b>↑</b></a></section>
 </main><footer class="footer"><a class="logo" href="#home">XI<span>R</span>O<span>.</span></a><span>© 2026 XIRO STUDIO</span><span>CAIRO · EGYPT</span></footer>
-<div class="cart-overlay" id="cart-overlay" aria-hidden="true"><aside class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title"><div class="cart-head"><h2 id="cart-title">Your bag</h2><button class="cart-close" id="cart-close" type="button">CLOSE ×</button></div><div id="cart-lines"></div><div id="cart-summary"></div><p class="cart-note" id="cart-note">Your bag is saved on this device. Checkout will be enabled after secure order processing is connected.</p></aside></div>
+<div class="cart-overlay" id="cart-overlay" aria-hidden="true"><aside class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title"><div class="cart-head"><h2 id="cart-title">Your bag</h2><button class="cart-close" id="cart-close" type="button">CLOSE ×</button></div><div id="cart-lines"></div><div id="cart-summary"></div><div class="checkout-message" id="checkout-message" aria-live="polite"></div><p class="cart-note" id="cart-note">Your bag is saved on this device. Checkout will be enabled after secure order processing is connected.</p></aside></div>
 <script>
 const langBtn=document.getElementById('lang'),menuBtn=document.getElementById('menu'),links=document.getElementById('links');let arabic=false;
 langBtn.addEventListener('click',()=>{arabic=!arabic;document.documentElement.lang=arabic?'ar':'en';document.documentElement.dir=arabic?'rtl':'ltr';document.querySelectorAll('[data-en]').forEach(el=>el.innerHTML=el.dataset[arabic?'ar':'en']);langBtn.textContent=arabic?'AR / EN':'EN / AR';});
@@ -90,17 +99,57 @@ function renderCart(){
   const details=document.createElement('div');addText(details,'strong','',item.name);
   addText(details,'small','',(ar?'اللون: ':'Color: ')+item.color+' · '+(ar?'المقاس: ':'Size: ')+item.size);
   const actions=document.createElement('div');actions.className='cart-line-actions';
-  const minus=addText(actions,'button','','−');minus.type='button';minus.setAttribute('aria-label','Decrease quantity');minus.addEventListener('click',()=>changeQuantity(index,-1));
+  const minus=addText(actions,'button','','−');minus.type='button';minus.addEventListener('click',()=>changeQuantity(index,-1));
   addText(actions,'span','',''+item.quantity);
-  const plus=addText(actions,'button','','+');plus.type='button';plus.setAttribute('aria-label','Increase quantity');plus.addEventListener('click',()=>changeQuantity(index,1));
+  const plus=addText(actions,'button','','+');plus.type='button';plus.addEventListener('click',()=>changeQuantity(index,1));
   const remove=addText(actions,'button','',ar?'حذف':'Remove');remove.type='button';remove.addEventListener('click',()=>{cart.splice(index,1);saveCart()});
-  details.append(actions);
-  const amount=Number(item.price)*item.quantity;total+=amount;
+  details.append(actions);const amount=Number(item.price)*item.quantity;total+=amount;
   addText(line,'div','cart-line-price',money.format(amount));line.prepend(details);root.append(line);
  });
  const totalRow=document.createElement('div');totalRow.className='cart-total';
- addText(totalRow,'span','',ar?'الإجمالي المبدئي':'Subtotal');addText(totalRow,'span','',money.format(total));summary.append(totalRow);
- const note=document.getElementById('cart-note');note.textContent=ar?'السلة محفوظة على هذا الجهاز. سنفعّل إتمام الطلب بعد تجهيز معالجة آمنة للطلبات.':'Your bag is saved on this device. Secure checkout will be enabled after order processing is connected.';
+ addText(totalRow,'span','',ar?'الإجمالي قبل الشحن':'Subtotal');addText(totalRow,'span','',money.format(total));summary.append(totalRow);
+ const checkout=document.createElement('button');checkout.type='button';checkout.className='cart-checkout';checkout.textContent=ar?'إتمام الطلب — الدفع عند الاستلام':'CHECKOUT — CASH ON DELIVERY';
+ summary.append(checkout);
+ const form=document.createElement('form');form.className='checkout-form';form.hidden=true;
+ const fields=[
+  ['customer_name',ar?'الاسم بالكامل':'Full name','text',ar?'اكتب اسم المستلم':'Recipient name'],
+  ['customer_phone',ar?'رقم الهاتف':'Phone number','tel','01xxxxxxxxx'],
+  ['city',ar?'المحافظة / المدينة':'Governorate / city','text',ar?'مثال: القاهرة':'e.g. Cairo'],
+  ['address_line',ar?'العنوان بالتفصيل':'Full delivery address','textarea',ar?'الشارع ورقم المبنى والدور والشقة':'Street, building, floor and apartment']
+ ];
+ fields.forEach(([name,label,type,placeholder])=>{
+  const wrap=document.createElement('label');wrap.textContent=label;
+  const input=document.createElement(type==='textarea'?'textarea':'input');input.name=name;input.required=true;input.placeholder=placeholder;
+  if(type!=='textarea')input.type=type;
+  if(name==='customer_phone'){input.minLength=8;input.maxLength=20;input.autocomplete='tel'}
+  if(name==='customer_name')input.autocomplete='name';
+  if(name==='address_line')input.autocomplete='street-address';
+  wrap.append(input);form.append(wrap);
+ });
+ const submit=document.createElement('button');submit.type='submit';submit.textContent=ar?'تأكيد الطلب بالدفع عند الاستلام':'PLACE COD ORDER';form.append(submit);
+ checkout.addEventListener('click',()=>{form.hidden=!form.hidden;if(!form.hidden)form.scrollIntoView({behavior:'smooth',block:'nearest'})});
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();submit.disabled=true;submit.textContent=ar?'جارٍ إرسال الطلب…':'PLACING ORDER…';
+  const values=new FormData(form);
+  const items=cart.map(item=>({variant_id:item.variantId,quantity:item.quantity}));
+  const address={city:String(values.get('city')||'').trim(),address_line:String(values.get('address_line')||'').trim()};
+  const {data,error}=await xiroDb.rpc('xiro_place_cod_order',{
+   p_customer_name:String(values.get('customer_name')||'').trim(),
+   p_customer_phone:String(values.get('customer_phone')||'').trim(),
+   p_shipping_address:address,
+   p_items:items
+  });
+  submit.disabled=false;submit.textContent=ar?'تأكيد الطلب بالدفع عند الاستلام':'PLACE COD ORDER';
+  const message=document.getElementById('checkout-message');message.classList.toggle('error',!!error);
+  if(error){message.textContent=ar?'لم نتمكن من تسجيل الطلب. راجع البيانات أو حدّث الصفحة وحاول مرة أخرى.':'We could not place the order. Please check your details or refresh and try again.';console.error('XIRO checkout error:',error);return;}
+  const result=data?.data||data;
+  if(!result?.success||!result?.order_number){message.textContent=ar?'تعذر تأكيد الطلب. حاول مرة أخرى.':'Order confirmation was not received. Please try again.';return;}
+  cart=[];try{localStorage.removeItem(cartKey)}catch{};renderCart();
+  message.classList.remove('error');message.textContent=(ar?'تم استلام طلبك. رقم الطلب: ':'Your order is confirmed. Order number: ')+result.order_number;
+  document.getElementById('cart-note').textContent=ar?'الدفع نقدًا عند الاستلام. سيتم التواصل معك لتأكيد تكلفة الشحن.':'Cash on delivery. The store team will contact you to confirm delivery fees.';
+ });
+ summary.append(form);
+ document.getElementById('cart-note').textContent=ar?'الدفع عند الاستلام. تكلفة الشحن غير مضافة حاليًا وسيتم تأكيدها معك.':'Cash on delivery. Delivery fee is not included yet and will be confirmed with you.';
 }
 function changeQuantity(index,delta){const item=cart[index];if(!item)return;const next=item.quantity+delta;if(next<1){cart.splice(index,1)}else if(next<=item.stock){item.quantity=next}saveCart();}
 function openCart(){document.getElementById('cart-overlay').classList.add('open');document.getElementById('cart-overlay').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';renderCart();}

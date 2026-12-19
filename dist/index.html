@@ -170,7 +170,7 @@ function renderProductCards(products,variants,images){
   const visual=document.createElement('div');visual.className='shop-image';
   const baseImage=typeof p.cover_image==='string'?p.cover_image:(Array.isArray(p.images)&&typeof p.images[0]==='string'?p.images[0]:'');
   const image=document.createElement('img');image.alt=ar?(p.name_ar||p.name):(p.name||'XIRO product');image.loading='lazy';
-  const firstGeneral=p.galleryImages.find(img=>!img.color_name);image.src=firstGeneral?.image_url||baseImage;if(image.src)visual.append(image);
+  const firstGeneral=p.galleryImages.find(img=>!img.color_name),initialImage=firstGeneral?.image_url||baseImage;if(initialImage){image.src=initialImage;visual.append(image)}
   const info=document.createElement('div');info.className='shop-info';
   addText(info,'h3','',(ar&&p.name_ar)?p.name_ar:(p.name||'XIRO'));
   addText(info,'p','',(ar&&p.description_ar)?p.description_ar:(p.description||''));

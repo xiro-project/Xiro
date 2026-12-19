@@ -104,6 +104,7 @@ begin
      where v.id = v_line.variant_id
        and v.is_active = true
        and p.is_active = true
+       and coalesce(p.is_demo, false) = false
      for update of v;
 
     update public.product_variants

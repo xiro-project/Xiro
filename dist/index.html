@@ -132,24 +132,36 @@ function renderCart(){
  const submit=document.createElement('button');submit.type='submit';submit.textContent=ar?'تأكيد الطلب بالدفع عند الاستلام':'PLACE COD ORDER';form.append(submit);
  checkout.addEventListener('click',()=>{form.hidden=!form.hidden;if(!form.hidden)form.scrollIntoView({behavior:'smooth',block:'nearest'})});
  form.addEventListener('submit',async event=>{
-  event.preventDefault();submit.disabled=true;submit.textContent=ar?'جارٍ إرسال الطلب…':'PLACING ORDER…';
-  const values=new FormData(form);
-  const items=cart.map(item=>({variant_id:item.variantId,quantity:item.quantity}));
-  const address={city:String(values.get('city')||'').trim(),address_line:String(values.get('address_line')||'').trim()};
-  const {data,error}=await xiroDb.rpc('xiro_place_cod_order',{
-   p_customer_name:String(values.get('customer_name')||'').trim(),
-   p_customer_phone:String(values.get('customer_phone')||'').trim(),
-   p_shipping_address:address,
-   p_items:items
-  });
-  submit.disabled=false;submit.textContent=ar?'تأكيد الطلب بالدفع عند الاستلام':'PLACE COD ORDER';
-  const message=document.getElementById('checkout-message');message.classList.toggle('error',!!error);
-  if(error){message.textContent=ar?'لم نتمكن من تسجيل الطلب. راجع البيانات أو حدّث الصفحة وحاول مرة أخرى.':'We could not place the order. Please check your details or refresh and try again.';console.error('XIRO checkout error:',error);return;}
-  const result=data?.data||data;
-  if(!result?.success||!result?.order_number){message.textContent=ar?'تعذر تأكيد الطلب. حاول مرة أخرى.':'Order confirmation was not received. Please try again.';return;}
-  cart=[];try{localStorage.removeItem(cartKey)}catch{};renderCart();
-  message.classList.remove('error');message.textContent=(ar?'تم استلام طلبك. رقم الطلب: ':'Your order is confirmed. Order number: ')+result.order_number;
-  document.getElementById('cart-note').textContent=ar?'الدفع نقدًا عند الاستلام. سيتم التواصل معك لتأكيد تكلفة الشحن.':'Cash on delivery. The store team will contact you to confirm delivery fees.';
+  event.preventDefault();
+  if(submit.disabled)return;
+  submit.disabled=true;submit.textContent=ar?'جارٍ إرسال الطلب…':'PLACING ORDER…';
+  const message=document.getElementById('checkout-message');
+  message.classList.remove('error');message.textContent='';
+  try{
+   const values=new FormData(form);
+   const items=cart.map(item=>({variant_id:item.variantId,quantity:item.quantity}));
+   if(!items.length)throw new Error('Your bag is empty.');
+   const address={city:String(values.get('city')||'').trim(),address_line:String(values.get('address_line')||'').trim()};
+   const {data,error}=await xiroDb.rpc('xiro_place_cod_order',{
+    p_customer_name:String(values.get('customer_name')||'').trim(),
+    p_customer_phone:String(values.get('customer_phone')||'').trim(),
+    p_shipping_address:address,
+    p_items:items
+   });
+   if(error)throw error;
+   const result=data?.data||data;
+   if(!result?.success||!result?.order_number)throw new Error('Order confirmation was not received.');
+   cart=[];try{localStorage.removeItem(cartKey)}catch{};renderCart();
+   message.classList.remove('error');
+   message.textContent=(ar?'تم استلام طلبك. رقم الطلب: ':'Your order is confirmed. Order number: ')+result.order_number;
+   document.getElementById('cart-note').textContent=ar?'الدفع نقدًا عند الاستلام. سيتم التواصل معك لتأكيد تكلفة الشحن.':'Cash on delivery. The store team will contact you to confirm delivery fees.';
+  }catch(error){
+   console.error('XIRO checkout error:',error);
+   message.classList.add('error');
+   message.textContent=ar?'لم نتمكن من تسجيل الطلب. راجع البيانات أو حاول مرة أخرى.':'We could not place the order. Please check your details and try again.';
+  }finally{
+   submit.disabled=false;submit.textContent=ar?'تأكيد الطلب بالدفع عند الاستلام':'PLACE COD ORDER';
+  }
  });
  summary.append(form);
  document.getElementById('cart-note').textContent=ar?'الدفع عند الاستلام. تكلفة الشحن غير مضافة حاليًا وسيتم تأكيدها معك.':'Cash on delivery. Delivery fee is not included yet and will be confirmed with you.';

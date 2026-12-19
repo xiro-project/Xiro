@@ -12,6 +12,16 @@ npx wrangler deploy
 
 The static storefront is served from `dist/` through the Worker Assets binding.
 
+## Deploy from GitHub
+
+The `Deploy XIRO storefront to Cloudflare` workflow deploys this repository's `dist/` assets and Worker whenever storefront files change on `main`.
+
+Add these repository Actions secrets in **xiro-project/Xiro**:
+- `CLOUDFLARE_API_TOKEN`
+- `CLOUDFLARE_ACCOUNT_ID`
+
+Do not paste either secret into chat or commit them to the repository. A deployment is successful only when the GitHub Actions run finishes successfully.
+
 ## Supabase setup
 
 The storefront uses the Supabase project URL and a publishable key in `dist/index.html`. A publishable key is intended for browser use; never put a Supabase service-role key in this repository or in browser code.

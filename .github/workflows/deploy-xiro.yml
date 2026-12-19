@@ -1,0 +1,28 @@
+name: Deploy XIRO storefront to Cloudflare
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "dist/**"
+      - "worker.js"
+      - "wrangler.jsonc"
+      - ".github/workflows/deploy-xiro.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out XIRO
+        uses: actions/checkout@v4
+      - name: Deploy XIRO Worker and static assets
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy

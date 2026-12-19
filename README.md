@@ -2,25 +2,16 @@
 
 Cinematic storefront for XIRO Studio, served as static assets by a Cloudflare Worker.
 
-## Cloudflare Workers
+## Automatic deployment
 
-Deploy this repository with Wrangler:
+This repository is intended to deploy through the existing Cloudflare Git integration. A push to the connected branch (`main`) should trigger deployment automatically.
 
-```bash
-npx wrangler deploy
-```
+- Storefront entry: `dist/index.html`
+- Worker entry: `worker.js`
+- Worker configuration: `wrangler.jsonc`
+- Static assets directory: `dist/`
 
-The static storefront is served from `dist/` through the Worker Assets binding.
-
-## Deploy from GitHub
-
-The `Deploy XIRO storefront to Cloudflare` workflow deploys this repository's `dist/` assets and Worker whenever storefront files change on `main`.
-
-Add these repository Actions secrets in **xiro-project/Xiro**:
-- `CLOUDFLARE_API_TOKEN`
-- `CLOUDFLARE_ACCOUNT_ID`
-
-Do not paste either secret into chat or commit them to the repository. A deployment is successful only when the GitHub Actions run finishes successfully.
+No GitHub Actions deployment workflow or Cloudflare API secrets are required for the automatic Cloudflare integration. Check the Cloudflare project's connected repository, production branch, and build/deploy settings if a new GitHub commit does not appear on the live site.
 
 ## Supabase setup
 
@@ -30,22 +21,29 @@ Before enabling real COD orders, apply:
 
 `supabase/migrations/202612150001_secure_cod_checkout.sql`
 
-in the Supabase SQL Editor. This creates `public.xiro_place_cod_order`, a SECURITY DEFINER RPC that checks active products and variants, locks stock rows, calculates prices from the database, decreases stock atomically, and writes the order and its items in one transaction.
+in the Supabase SQL Editor. This creates `public.xiro_place_cod_order`, a SECURITY DEFINER RPC that validates active products and variants, locks stock rows, calculates prices from the database, decreases stock atomically, and writes the order and its items in one transaction.
 
 The checkout currently records:
 - Payment method: cash on delivery (`cod`)
 - Initial payment and order status: `pending`
 - Currency: EGP
-- Shipping fee: 0 EGP placeholder; the store must confirm delivery fees with the customer before dispatch.
+- Shipping fee: 0 EGP placeholder; delivery fees must be confirmed with the customer before dispatch.
 
-Do not accept real orders until the migration has been applied and tested against the live schema. The SQL expects the existing `orders`, `order_items`, `products`, and `product_variants` columns documented for this project, including the status values `pending`.
+Do not accept real orders until the migration has been applied and tested against the live schema.
 
-## Current scope
+## Preview catalogue
+
+The storefront filters out products marked `is_demo=true`. To remove the old preview products from Supabase, apply:
+
+`supabase/migrations/202612190002_remove_preview_catalog.sql`
+
+This migration deletes only products explicitly marked as demo, along with their variants and gallery images. New products default to `is_demo=false`.
+
+## Current storefront features
 
 - Live product catalogue from Supabase
 - In-stock color and size selection
+- Multiple product images, including color-specific galleries
 - Device-persisted shopping bag
 - Cash-on-delivery checkout through the secure RPC after migration
-- Existing bilingual cinematic landing page retained
-
-Customer accounts, online payments, refunds automation, support workflows, and the advanced staff admin dashboard are not yet implemented.
+- Bilingual, responsive storefront

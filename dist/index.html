@@ -206,6 +206,12 @@ body{background:#080808;color:#efeee9}
 }
 @media(prefers-reduced-motion:reduce){.shop-card,.shop-image img,.shop-add,.progress-fill{transition:none!important}}
 
+
+/* Stable bilingual toggle: label never changes when language changes */
+.lang{min-width:108px;min-height:44px;padding:0 17px;display:inline-flex;align-items:center;justify-content:center;gap:0;white-space:nowrap;direction:ltr;unicode-bidi:isolate;font-size:14px;letter-spacing:.04em;font-weight:500;border:1px solid rgba(255,255,255,.3);border-radius:28px;background:rgba(20,20,20,.42);color:#f0efec;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:border-color .2s,background .2s}
+.lang[aria-pressed="true"]{border-color:rgba(201,166,106,.72);background:rgba(201,166,106,.09)}
+.lang:focus-visible{outline:2px solid #c9a66a;outline-offset:3px}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -222,7 +228,7 @@ body{background:#080808;color:#efeee9}
 <div class="cart-overlay" id="cart-overlay" aria-hidden="true"><aside class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title"><div class="cart-head"><h2 id="cart-title">Your bag</h2><button class="cart-close" id="cart-close" type="button">CLOSE ×</button></div><div id="cart-lines"></div><div id="cart-summary"></div><div class="checkout-message" id="checkout-message" aria-live="polite"></div><p class="cart-note" id="cart-note">Your bag is saved on this device. Checkout will be enabled after secure order processing is connected.</p></aside></div>
 <script>
 const langBtn=document.getElementById('lang'),menuBtn=document.getElementById('menu'),links=document.getElementById('links');let arabic=false;
-langBtn.addEventListener('click',()=>{arabic=!arabic;document.documentElement.lang=arabic?'ar':'en';document.documentElement.dir=arabic?'rtl':'ltr';document.querySelectorAll('[data-en]').forEach(el=>el.innerHTML=el.dataset[arabic?'ar':'en']);langBtn.textContent=arabic?'AR / EN':'EN / AR';});
+langBtn.textContent='EN / AR';langBtn.setAttribute('aria-label','Switch language: English / Arabic');langBtn.setAttribute('aria-pressed','false');langBtn.addEventListener('click',()=>{arabic=!arabic;document.documentElement.lang=arabic?'ar':'en';document.documentElement.dir=arabic?'rtl':'ltr';document.querySelectorAll('[data-en]').forEach(el=>el.innerHTML=el.dataset[arabic?'ar':'en']);langBtn.textContent='EN / AR';langBtn.setAttribute('aria-pressed',String(arabic));});
 menuBtn.addEventListener('click',()=>links.classList.toggle('open'));links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>links.classList.remove('open')));
 const sectionProgress=document.querySelector('.section-progress');
 if(sectionProgress){
